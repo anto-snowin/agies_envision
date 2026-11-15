@@ -1,0 +1,14 @@
+{
+  "name": "Demo — Bengaluru corridor",
+  "description": "Fictional reproducible demo scenario. All coordinates are fictional demo data, not a real incident.",
+  "city_center": [12.9611, 77.603],
+  "ambulance_home": [12.9719, 77.5937],
+  "patient_location": [12.9533, 77.621],
+  "hospital": [12.9611, 77.603],
+  "recommended_sim_speed_kmh": 50,
+  "notes": [
+    "Traffic signals are seeded onto the real computed route geometry so the corridor always matches.",
+    "Use the driver app 'Simulate drive' button to run without moving phones.",
+    "Simulated GPS pings are tagged source='sim'; simulated routing is tagged provider='simulated'."
+  ]
+}

@@ -1,0 +1,30 @@
+# Optional deployment environment for AEGIS FLOW.
+# For hackathon hacking the native dev flow (see docs/setup-guide.md) is faster.
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      AEGIS_SECRET_KEY: ${AEGIS_SECRET_KEY:-dev-only-insecure-change-me}
+      AEGIS_DATABASE_URL: sqlite:////data/aegis_flow.db
+      AEGIS_CORS_ORIGINS: "*"
+    volumes:
+      - aegis_data:/data
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "python -m app.database.seed &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        VITE_API_BASE: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  aegis_data:

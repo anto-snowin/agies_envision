@@ -1,0 +1,62 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #0a0f1e;
+  color: #e6ebf5;
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Leaflet dark tweaks */
+.leaflet-container {
+  background: #0a0f1e;
+  font-family: inherit;
+}
+.leaflet-tile {
+  filter: brightness(0.75) saturate(0.85) hue-rotate(185deg) invert(0.92);
+}
+.leaflet-bar a,
+.leaflet-control-attribution {
+  background: #0f1629 !important;
+  color: #8ea2c6 !important;
+}
+
+/* Signal pulse animation */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.blink { animation: blink 1s ease-in-out infinite; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #1e2a4a; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }

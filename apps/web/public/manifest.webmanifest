@@ -1,0 +1,10 @@
+{
+  "name": "AEGIS FLOW",
+  "short_name": "AEGIS",
+  "description": "AI-Powered Emergency Vehicle Priority & Traffic Corridor Management",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0f1e",
+  "theme_color": "#0a0f1e",
+  "icons": []
+}

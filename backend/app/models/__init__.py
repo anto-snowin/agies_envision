@@ -1,0 +1,16 @@
+from app.models.models import (  # noqa: F401
+    AuditLog,
+    Ambulance,
+    Corridor,
+    Driver,
+    Emergency,
+    EmergencyAssignment,
+    GpsPing,
+    Hospital,
+    Route,
+    RouteIntersection,
+    SignalStateHistory,
+    SystemSetting,
+    TrafficSignal,
+    User,
+)
