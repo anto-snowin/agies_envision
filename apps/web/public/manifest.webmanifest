@@ -4,7 +4,7 @@
   "description": "AI-Powered Emergency Vehicle Priority & Traffic Corridor Management",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0f1e",
-  "theme_color": "#0a0f1e",
+  "background_color": "#f4f1e8",
+  "theme_color": "#f4f1e8",
   "icons": []
 }

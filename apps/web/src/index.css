@@ -4,59 +4,192 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: dark;
+/* ==========================================================================
+   AEGIS — neo-brutalist base layer
+   Hard borders, offset shadows, no soft elevation. See tailwind.config.js for
+   the token definitions these rules consume.
+   ========================================================================== */
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --aegis-border: 3px;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    /* Faint grid, so flat panels read as objects placed on a surface. */
+    background-image:
+      linear-gradient(to right, rgba(11, 11, 13, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 11, 13, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Headings are heavy and tight by default; components may override size. */
+  h1, h2, h3, h4 {
+    @apply font-display font-extrabold tracking-tight;
+  }
+
+  /* One visible focus treatment for the whole app: a thick offset ring that
+     survives on both light and dark surfaces. */
+  :focus-visible {
+    outline: 3px solid theme("colors.brand");
+    outline-offset: 2px;
+  }
+  /* Elements that paint their own focus ring opt out of the global one. */
+  .focus-self:focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background: theme("colors.brand");
+    color: #fff;
+  }
+
+  /* Respect a user's reduced-motion preference across every animation. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
+@layer components {
+  /* --- Shared structural primitives -------------------------------------- */
+
+  /* The border every component shares. Kept as a class so the width can be
+     tuned in one place rather than in two dozen call sites. */
+  .brut-edge {
+    @apply border-3 border-ink;
+  }
+
+  /* Press feedback: the element travels into its own shadow. Applied by
+     Button and every other clickable surface. */
+  .brut-press {
+    @apply transition-all duration-100 ease-out;
+  }
+  .brut-press:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 transparent !important;
+  }
+
+  /* Uppercase micro-label used above values and inside table headers. */
+  .brut-label {
+    @apply font-mono text-[10px] font-bold uppercase tracking-label;
+  }
+
+  /* Diagonal hazard stripes for simulation / warning banners. */
+  .brut-hazard {
+    background-image: repeating-linear-gradient(
+      45deg,
+      theme("colors.signal.amber") 0 10px,
+      #0b0b0d 10px 20px
+    );
+  }
 }
 
-body {
-  background: #0a0f1e;
-  color: #e6ebf5;
-  font-family: Inter, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
+/* --- Leaflet, restyled to match the system -------------------------------- */
 
-/* Leaflet dark tweaks */
 .leaflet-container {
-  background: #0a0f1e;
+  background: theme("colors.paper.sunk");
   font-family: inherit;
 }
+
+/* Slightly desaturated tiles so coloured markers and the route read clearly
+   against the map without the map itself competing. */
 .leaflet-tile {
-  filter: brightness(0.75) saturate(0.85) hue-rotate(185deg) invert(0.92);
+  filter: saturate(0.55) contrast(1.08) brightness(1.02);
 }
-.leaflet-bar a,
+
+.leaflet-bar,
+.leaflet-bar a {
+  @apply border-ink;
+  border-width: 2px !important;
+  border-radius: 0 !important;
+  background: theme("colors.paper.raised") !important;
+  color: theme("colors.ink.DEFAULT") !important;
+  font-weight: 800 !important;
+}
+.leaflet-bar a:hover {
+  background: theme("colors.signal.amber") !important;
+}
+.leaflet-bar a:first-child {
+  border-bottom-width: 2px !important;
+}
+
 .leaflet-control-attribution {
-  background: #0f1629 !important;
-  color: #8ea2c6 !important;
+  @apply brut-label;
+  background: theme("colors.paper.raised") !important;
+  color: theme("colors.ink.mute") !important;
+  border-top: 2px solid theme("colors.ink.DEFAULT") !important;
+  border-left: 2px solid theme("colors.ink.DEFAULT") !important;
+  border-radius: 0 !important;
+  padding: 2px 6px !important;
+}
+.leaflet-control-attribution a {
+  color: theme("colors.brand") !important;
 }
 
-/* Signal pulse animation */
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.7);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
+/* Popups as small hard-edged cards. */
+.leaflet-popup-content-wrapper {
+  @apply brut-edge;
+  border-radius: 0 !important;
+  box-shadow: 5px 5px 0 0 #0b0b0d !important;
+  background: theme("colors.paper.raised") !important;
+  color: theme("colors.ink.DEFAULT") !important;
 }
-.pulse-ring {
-  animation: pulse-ring 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+.leaflet-popup-content {
+  margin: 10px 12px !important;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.leaflet-popup-tip {
+  @apply border-ink;
+  border-width: 3px !important;
+  background: theme("colors.paper.raised") !important;
+  box-shadow: none !important;
+}
+.leaflet-popup-close-button {
+  color: theme("colors.ink.DEFAULT") !important;
+  font-weight: 900 !important;
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-.blink { animation: blink 1s ease-in-out infinite; }
+/* --- Scrollbars ----------------------------------------------------------- */
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #1e2a4a; border-radius: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: theme("colors.paper.sunk");
+  border-left: 3px solid theme("colors.ink.DEFAULT");
+}
+::-webkit-scrollbar-thumb {
+  background: theme("colors.ink.DEFAULT");
+  border: 3px solid theme("colors.paper.sunk");
+}
+::-webkit-scrollbar-thumb:hover {
+  background: theme("colors.brand");
+}
+
+/* Dark chrome (dashboard shell) inverts the track. */
+.on-night ::-webkit-scrollbar-track {
+  background: theme("colors.night.sunk");
+  border-left-color: theme("colors.paper.DEFAULT");
+}
+.on-night ::-webkit-scrollbar-thumb {
+  background: theme("colors.paper.DEFAULT");
+  border-color: theme("colors.night.sunk");
+}
