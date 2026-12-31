@@ -1,4 +1,4 @@
-# AEGIS FLOW — Setup Guide
+# AEGIS — Setup Guide
 
 ## Prerequisites
 

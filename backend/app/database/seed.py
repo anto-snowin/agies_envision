@@ -1,4 +1,4 @@
-"""Seed fictional demo data for AEGIS FLOW.
+"""Seed fictional demo data for AEGIS.
 
 All data here is FICTIONAL and for hackathon demonstration only. Traffic signals
 are placed on the actual computed route geometry so the corridor demo works

@@ -36,7 +36,7 @@ export default function Landing() {
           <div className="mb-3 flex items-center gap-3">
             <ShieldCheck className="h-10 w-10 text-aegis-blue" />
             <h1 className="text-3xl font-extrabold tracking-tight text-white">
-              AEGIS <span className="text-aegis-blue">FLOW</span>
+              AEGIS
             </h1>
           </div>
           <p className="max-w-xl text-sm text-slate-400">

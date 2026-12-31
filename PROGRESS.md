@@ -55,7 +55,7 @@ Note: the backend test suite must be run inside `backend/.venv`, which pins
 
 Redesign phases:
 - [x] Phase 0 — Repository audit and verified baseline
-- [ ] Phase 1 — Branding standardised to AEGIS
+- [x] Phase 1 — Branding standardised to AEGIS
 - [ ] Phase 2 — Neo-brutalist design tokens and UI primitives
 - [ ] Phase 3 — Core application UI (shell, navigation, dashboard, auth)
 - [ ] Phase 4 — Remaining pages, forms, tables, dialogs, map styling

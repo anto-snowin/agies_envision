@@ -1,4 +1,4 @@
-# AEGIS FLOW — Limitations & Future Work
+# AEGIS — Limitations & Future Work
 
 This is a **hackathon prototype**. It is honest about what is real vs simulated.
 

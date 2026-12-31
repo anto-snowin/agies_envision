@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     )
 
     # --- App ---
-    app_name: str = "AEGIS FLOW"
+    app_name: str = "AEGIS"
     environment: str = "development"
     debug: bool = True
 
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 720  # 12h for convenient demos
 
     # --- Database ---
-    database_url: str = "sqlite:///./aegis_flow.db"
+    database_url: str = "sqlite:///./aegis.db"
 
     # --- CORS ---
     cors_origins: str = "*"  # comma separated; "*" allowed only in dev

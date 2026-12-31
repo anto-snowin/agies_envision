@@ -1,4 +1,4 @@
-# AEGIS FLOW — API Documentation
+# AEGIS — API Documentation
 
 Base URL: `http://<host>:8000`. Interactive docs: `GET /docs` (Swagger).
 Auth: `Authorization: Bearer <JWT>` where required. Roles: `PUBLIC_USER`,

@@ -1,4 +1,4 @@
-# AEGIS FLOW — Hackathon Demo Guide (3–5 minutes)
+# AEGIS — Hackathon Demo Guide (3–5 minutes)
 
 ## Setup (before you present)
 

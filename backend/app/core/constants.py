@@ -1,4 +1,4 @@
-"""Shared enums and constant values for AEGIS FLOW.
+"""Shared enums and constant values for AEGIS.
 
 Mirrored on the frontend in apps/web/src/lib/constants.ts — keep in sync.
 """

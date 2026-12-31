@@ -1,8 +1,8 @@
-# AEGIS FLOW — Architecture
+# AEGIS — Architecture
 
 ## 1. Overview
 
-AEGIS FLOW is a client–server system. All critical decisions (dispatch, routing,
+AEGIS is a client–server system. All critical decisions (dispatch, routing,
 corridor progression, signal priority) are made by the **backend**; clients only
 present state and capture input. Clients communicate over **REST** (requests)
 and **WebSocket** (live updates). REST remains fully functional if WebSocket is

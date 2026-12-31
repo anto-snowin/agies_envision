@@ -1,4 +1,4 @@
-"""Dynamic emergency corridor engine — the core innovation of AEGIS FLOW.
+"""Dynamic emergency corridor engine — the core innovation of AEGIS.
 
 Each tick it:
   1. projects the ambulance's current GPS onto its route,

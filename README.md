@@ -1,15 +1,15 @@
-# AEGIS FLOW
+# AEGIS
 
 **AI-Powered Emergency Vehicle Priority & Traffic Corridor Management System**
 
-AEGIS FLOW creates a *moving emergency corridor* that follows an ambulance along
+AEGIS creates a *moving emergency corridor* that follows an ambulance along
 its route — preparing and prioritising upcoming traffic intersections ahead of
 the vehicle and safely restoring them once it passes. It is a fully integrated
 prototype: emergency reporting app, ambulance driver app, FastAPI backend with a
 rule-based AI engine, a safe traffic-signal simulator, and a live command
 dashboard, all communicating over REST + WebSocket.
 
-> ⚠️ **Prototype / safety notice.** The traffic-signal controller here is a
+> **Prototype / safety notice.** The traffic-signal controller here is a
 > **software simulation only**. It is **not** a certified traffic controller and
 > never connects to real road infrastructure. Simulated traffic density is not
 > live traffic data, and simulated GPS is clearly labelled as such.
@@ -18,17 +18,17 @@ dashboard, all communicating over REST + WebSocket.
 
 ## What it does
 
-- 📱 **Emergency App (Phone 1):** public reporting with real browser GPS,
+- **Emergency App (Phone 1):** public reporting with real browser GPS,
   accuracy display, manual map fallback, live status tracking.
-- 🚑 **Driver App (Phone 2):** driver login, availability, assignment
+- **Driver App (Phone 2):** driver login, availability, assignment
   accept/reject, real GPS streaming **and** a simulation driver, journey controls.
-- 🧠 **AI Engine:** OSRM routing (with a labelled simulated fallback), ETA
+- **AI Engine:** OSRM routing (with a labelled simulated fallback), ETA
   prediction, simulated traffic density, and the **dynamic corridor engine**.
-- 🚦 **Signal Simulator:** a safe state machine (min-green / yellow / all-red
+- **Signal Simulator:** a safe state machine (min-green / yellow / all-red
   clearance, validated transitions, SAFE_MODE fail-safe, manual override).
-- 🖥️ **Command Dashboard:** live map, stats, emergency/ambulance/signal
+- **Command Dashboard:** live map, stats, emergency/ambulance/signal
   monitoring, AI on/off, simulation pause, manual override, audit trail.
-- 🔐 **Security:** JWT auth, bcrypt password hashing, role-based authorization
+- **Security:** JWT auth, bcrypt password hashing, role-based authorization
   (PUBLIC_USER / AMBULANCE_DRIVER / ADMIN), audit logging.
 
 ---

@@ -1,4 +1,4 @@
-# Optional deployment environment for AEGIS FLOW.
+# Optional deployment environment for AEGIS.
 # For hackathon hacking the native dev flow (see docs/setup-guide.md) is faster.
 services:
   backend:
@@ -6,7 +6,7 @@ services:
       context: ./backend
     environment:
       AEGIS_SECRET_KEY: ${AEGIS_SECRET_KEY:-dev-only-insecure-change-me}
-      AEGIS_DATABASE_URL: sqlite:////data/aegis_flow.db
+      AEGIS_DATABASE_URL: sqlite:////data/aegis.db
       AEGIS_CORS_ORIGINS: "*"
     volumes:
       - aegis_data:/data

@@ -1,4 +1,4 @@
-# AEGIS FLOW — Security & Safety
+# AEGIS — Security & Safety
 
 ## Authentication & authorization
 

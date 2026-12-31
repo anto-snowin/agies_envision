@@ -1,4 +1,4 @@
-# AEGIS FLOW — Testing Guide
+# AEGIS — Testing Guide
 
 ## Backend (Pytest)
 

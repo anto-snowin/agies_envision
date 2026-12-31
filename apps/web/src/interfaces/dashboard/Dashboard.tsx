@@ -120,7 +120,7 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
       <header className="sticky top-0 z-[500] flex items-center justify-between border-b border-navy-600/60 bg-navy-900/90 px-5 py-3 backdrop-blur">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-6 w-6 text-aegis-blue" />
-          <span className="text-lg font-extrabold text-white">AEGIS <span className="text-aegis-blue">FLOW</span></span>
+          <span className="text-lg font-extrabold text-white">AEGIS</span>
           <span className="ml-2 rounded bg-navy-700 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-400">Command Centre</span>
         </div>
         <div className="flex items-center gap-4">
@@ -258,7 +258,7 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
         </div>
 
         <p className="text-center text-xs text-slate-600">
-          AEGIS FLOW prototype · Signal control is a software simulation only ·
+          AEGIS prototype · Signal control is a software simulation only ·
           Simulated traffic density is not live traffic data.
         </p>
       </div>

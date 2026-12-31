@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models for AEGIS FLOW.
+"""SQLAlchemy ORM models for AEGIS.
 
 Normalized schema with primary/foreign keys, indexes, timestamps and status
 fields. Designed to work on both SQLite (dev) and PostgreSQL (prod).

@@ -80,7 +80,7 @@ export default function EmergencyApp() {
       <header className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Siren className="h-6 w-6 text-aegis-red" />
-          <span className="text-lg font-extrabold text-white">AEGIS FLOW</span>
+          <span className="text-lg font-extrabold text-white">AEGIS</span>
         </div>
         <Link to="/" className="text-xs text-slate-500 hover:text-slate-300">Home</Link>
       </header>

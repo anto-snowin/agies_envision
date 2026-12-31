@@ -1,4 +1,4 @@
-# AEGIS FLOW — Database
+# AEGIS — Database
 
 SQLite for development; the schema avoids SQLite-specific types so the same
 models run on PostgreSQL in production (set `AEGIS_DATABASE_URL`). Alembic is

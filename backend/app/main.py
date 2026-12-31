@@ -1,4 +1,4 @@
-"""AEGIS FLOW FastAPI application entrypoint."""
+"""AEGIS FastAPI application entrypoint."""
 from __future__ import annotations
 
 import logging
@@ -29,15 +29,15 @@ async def lifespan(app: FastAPI):
     finally:
         db.close()
     engine_runtime.start()
-    logger.info("AEGIS FLOW backend started (env=%s)", settings.environment)
+    logger.info("AEGIS backend started (env=%s)", settings.environment)
     yield
     # Shutdown: stop the background loop cleanly.
     await engine_runtime.stop()
-    logger.info("AEGIS FLOW backend stopped")
+    logger.info("AEGIS backend stopped")
 
 
 app = FastAPI(
-    title="AEGIS FLOW API",
+    title="AEGIS API",
     version="0.1.0",
     description="AI-Powered Emergency Vehicle Priority & Traffic Corridor Management",
     lifespan=lifespan,
