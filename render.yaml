@@ -8,7 +8,8 @@ services:
     numInstances: 1
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
-    dockerCommand: /bin/sh -c "python -m app.database.seed && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    # A script, because Render does not parse quoted "sh -c" commands as a shell would.
+    dockerCommand: sh start.sh
     healthCheckPath: /api/health
     envVars:
       - key: AEGIS_ENVIRONMENT
