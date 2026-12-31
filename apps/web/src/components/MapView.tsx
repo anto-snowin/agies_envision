@@ -1,22 +1,14 @@
 import { MapContainer, TileLayer, Marker, Polyline, CircleMarker, Popup, useMap } from "react-leaflet";
-import L from "leaflet";
 import { Fragment, useEffect } from "react";
 import type { AmbulanceRow, SignalRow, RouteRow, EmergencyRow } from "../lib/types";
 import { SIGNAL_STATE_COLORS } from "../lib/constants";
+import { ambulanceIcon, patientIcon, hospitalIcon } from "./mapMarkers";
 
-// Build a divIcon so we don't depend on image assets that break in bundlers.
-function emoji(html: string, size = 34) {
-  return L.divIcon({
-    html: `<div style="font-size:${size - 8}px;line-height:${size}px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))">${html}</div>`,
-    className: "",
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-  });
-}
-
-const AMB_ICON = emoji("🚑", 36);
-const PATIENT_ICON = emoji("📍", 34);
-const HOSPITAL_ICON = emoji("🏥", 34);
+// Built once: the factories return a fresh DivIcon, and Leaflet is happy to
+// share one instance across markers of the same kind.
+const AMB_ICON = ambulanceIcon();
+const PATIENT_ICON = patientIcon();
+const HOSPITAL_ICON = hospitalIcon();
 
 function Recenter({ center }: { center: [number, number] | null }) {
   const map = useMap();
@@ -68,12 +60,18 @@ export default function MapView({
           {r.alt_geometry?.length > 1 && (
             <Polyline
               positions={r.alt_geometry as any}
-              pathOptions={{ color: "#475569", weight: 3, dashArray: "6 8", opacity: 0.6 }}
+              pathOptions={{ color: "#0b0b0d", weight: 3, dashArray: "2 9", opacity: 0.45 }}
             />
           )}
+          {/* Ink casing under a brand-blue core, so the corridor stays
+              legible over any tile colour. */}
           <Polyline
             positions={r.geometry as any}
-            pathOptions={{ color: "#2f6bff", weight: 5, opacity: 0.9 }}
+            pathOptions={{ color: "#0b0b0d", weight: 9, opacity: 1 }}
+          />
+          <Polyline
+            positions={r.geometry as any}
+            pathOptions={{ color: "#2b4cff", weight: 5, opacity: 1 }}
           />
         </Fragment>
       ))}
@@ -103,10 +101,10 @@ export default function MapView({
             center={[s.lat, s.lng]}
             radius={active ? 11 : 8}
             pathOptions={{
-              color: "#0a0f1e",
-              weight: 2,
+              color: "#0b0b0d",
+              weight: 3,
               fillColor: color,
-              fillOpacity: 0.95,
+              fillOpacity: 1,
             }}
           >
             <Popup>

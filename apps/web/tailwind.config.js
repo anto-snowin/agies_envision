@@ -39,27 +39,6 @@ export default {
           sunk: "#0b0b0d",
         },
 
-        /**
-         * Transitional aliases from the previous dark theme.
-         *
-         * These exist only so that pages which have not yet been migrated to
-         * the neo-brutalist primitives keep rendering legibly between redesign
-         * commits. They are mapped onto the new palette rather than the old
-         * navy one, and are deleted once no source file references them.
-         */
-        navy: {
-          900: "#15151a",
-          800: "#1f1f27",
-          700: "#2a2a30",
-          600: "#3a3a44",
-        },
-        aegis: {
-          blue: "#2b4cff",
-          cyan: "#19d3e3",
-          red: "#ff4d2e",
-          green: "#19c37d",
-          amber: "#ffb300",
-        },
       },
       borderWidth: {
         3: "3px",

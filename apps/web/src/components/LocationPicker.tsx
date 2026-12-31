@@ -1,13 +1,8 @@
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
-import L from "leaflet";
 import { useEffect } from "react";
+import { pickerIcon } from "./mapMarkers";
 
-const PIN = L.divIcon({
-  html: `<div style="font-size:26px;line-height:34px;text-align:center">📍</div>`,
-  className: "",
-  iconSize: [34, 34],
-  iconAnchor: [17, 30],
-});
+const PIN = pickerIcon();
 
 function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
   useMapEvents({
@@ -38,7 +33,7 @@ export default function LocationPicker({
   height?: number;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-navy-600" style={{ height }}>
+    <div className="border-3 border-ink shadow-brut-sm" style={{ height }}>
       <MapContainer center={[lat, lng]} zoom={15} style={{ height: "100%", width: "100%" }}>
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
