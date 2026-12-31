@@ -21,6 +21,6 @@ services:
         sync: false
       - key: AEGIS_DRIVER_PASSWORD
         sync: false
-      # Narrow this to the Vercel URL once it is known.
+      # The only site whose pages may call this API from a browser.
       - key: AEGIS_CORS_ORIGINS
-        value: "*"
+        value: https://agies-envision.vercel.app

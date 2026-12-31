@@ -4,6 +4,14 @@ The frontend runs on **Vercel** and the backend on **Render**. The backend needs
 an always-running process for its corridor engine and WebSockets, so it cannot
 run as serverless functions.
 
+| Part | Address |
+|---|---|
+| Frontend | <https://agies-envision.vercel.app> |
+| Backend | <https://aegis-backend-4lzv.onrender.com> |
+
+Both redeploy automatically when `main` is pushed. The steps below are for
+setting up a new copy.
+
 ## 1. Backend on Render
 
 1. In Render choose **New > Blueprint** and select this repository. Render reads
@@ -15,11 +23,10 @@ run as serverless functions.
 ## 2. Frontend on Vercel
 
 ```bash
-cd apps/web
 vercel login
-vercel link
+vercel link                                # Root Directory: apps/web
 vercel env add VITE_API_BASE production    # the Render URL, no trailing slash
-vercel --prod
+git push                                   # or run: vercel --prod
 ```
 
 `VITE_API_BASE` is compiled into the bundle, so redeploy after changing it. If
