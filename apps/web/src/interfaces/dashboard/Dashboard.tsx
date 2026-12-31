@@ -13,7 +13,7 @@ import {
 import { AppShell, PrototypeFooter, Wordmark } from "../../components/AppShell";
 import { useDashboardState } from "./useDashboardState";
 import MapView from "../../components/MapView";
-import { SIGNAL_STATE_COLORS, SIGNAL_STATE_ON_COLORS, LIGHT_COLORS } from "../../lib/constants";
+import { SIGNAL_STATE_COLORS, SIGNAL_STATE_ON_COLORS, LIGHT_COLORS, DEMO_LOGINS } from "../../lib/constants";
 import type { SignalRow } from "../../lib/types";
 
 export default function Dashboard() {
@@ -25,8 +25,8 @@ export default function Dashboard() {
 /* ------------------------------------------------------------------ auth */
 
 function AdminLogin({ onLogin }: { onLogin: () => void }) {
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("admin123");
+  const [username, setUsername] = useState(DEMO_LOGINS?.admin.username ?? "");
+  const [password, setPassword] = useState(DEMO_LOGINS?.admin.password ?? "");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -86,7 +86,11 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
             <Button type="submit" block size="lg" disabled={busy}>
               {busy ? <Spinner label="Signing in" /> : "Sign in"}
             </Button>
-            <p className="brut-label text-center text-paper/60">Demo: admin / admin123</p>
+            {DEMO_LOGINS && (
+              <p className="brut-label text-center text-paper/60">
+                Demo: {DEMO_LOGINS.admin.username} / {DEMO_LOGINS.admin.password}
+              </p>
+            )}
             <Link
               to="/"
               className="brut-label block text-center text-signal-amber underline underline-offset-4"

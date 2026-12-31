@@ -1,6 +1,6 @@
 # AEGIS — Testing Guide
 
-## Backend (Pytest) — 26 tests
+## Backend (Pytest) — 34 tests
 
 ```bash
 cd backend
@@ -21,6 +21,7 @@ deterministically via direct calls.
 | `test_signal_engine.py` | Safe state machine: prepare, no-jump-to-green, clearance intervals, min-green, restore sequence, SAFE_MODE, manual freeze, illegal transitions. |
 | `test_engines.py` | Geo distance/interpolation/projection, ETA (distance + traffic), traffic factors, route-switch threshold (anti-flapping). |
 | `test_api.py` | Scenarios 1–3, 8, 9: emergency creation, assignment & accept, GPS tracking, cancellation, manual-override RBAC, illegal manual transition, AI toggle. |
+| `test_config.py` | Production refuses to start on default or short credentials. |
 | `test_corridor.py` | Scenarios 4–7: preparation, priority→active, passage & corridor progression, stale-GPS SAFE_MODE, AI-off suppresses priority. |
 
 ## Frontend (Vitest) — 41 tests

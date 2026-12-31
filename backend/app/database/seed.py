@@ -14,6 +14,7 @@ import asyncio
 import logging
 
 from app.ai_engine import route_engine
+from app.core.config import settings
 from app.core.constants import AmbulanceStatus, Role, TrafficDensity
 from app.core.security import hash_password
 from app.database.db import Base, SessionLocal, engine, init_db
@@ -31,9 +32,9 @@ HOSPITAL = (12.9611, 77.6030)         # between the two
 
 DEMO_USERS = [
     # username, password, full_name, role
-    ("admin", "admin123", "Command Admin", Role.ADMIN.value),
-    ("driver1", "driver123", "Ravi Kumar", Role.AMBULANCE_DRIVER.value),
-    ("driver2", "driver123", "Asha Nair", Role.AMBULANCE_DRIVER.value),
+    ("admin", settings.admin_password, "Command Admin", Role.ADMIN.value),
+    ("driver1", settings.driver_password, "Ravi Kumar", Role.AMBULANCE_DRIVER.value),
+    ("driver2", settings.driver_password, "Asha Nair", Role.AMBULANCE_DRIVER.value),
 ]
 
 
@@ -129,7 +130,10 @@ async def seed(reset: bool = False) -> None:
             logger.info("Signals already present; skipping signal seed.")
 
         logger.info("Seed complete.")
-        logger.info("Logins -> admin/admin123 | driver1/driver123 | driver2/driver123")
+        logger.info(
+            "Logins: admin, driver1, driver2 (passwords from AEGIS_ADMIN_PASSWORD "
+            "and AEGIS_DRIVER_PASSWORD; development defaults are in the README)"
+        )
     finally:
         db.close()
 

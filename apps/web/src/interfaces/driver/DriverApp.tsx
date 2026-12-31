@@ -11,6 +11,7 @@ import {
   Toggle, EmptyState, IconButton, HazardNote,
 } from "../../components/ui";
 import { AppShell, PrototypeFooter, Wordmark } from "../../components/AppShell";
+import { DEMO_LOGINS } from "../../lib/constants";
 import { useWebSocket } from "../../lib/useWebSocket";
 
 export default function DriverApp() {
@@ -22,8 +23,8 @@ export default function DriverApp() {
 /* ------------------------------------------------------------------ auth */
 
 function DriverLogin({ onLogin }: { onLogin: () => void }) {
-  const [username, setUsername] = useState("driver1");
-  const [password, setPassword] = useState("driver123");
+  const [username, setUsername] = useState(DEMO_LOGINS?.driver.username ?? "");
+  const [password, setPassword] = useState(DEMO_LOGINS?.driver.password ?? "");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -83,7 +84,11 @@ function DriverLogin({ onLogin }: { onLogin: () => void }) {
             <Button type="submit" variant="success" block size="lg" disabled={busy}>
               {busy ? <Spinner label="Signing in" /> : "Sign in"}
             </Button>
-            <p className="brut-label text-center text-ink-mute">Demo: driver1 / driver123</p>
+            {DEMO_LOGINS && (
+              <p className="brut-label text-center text-ink-mute">
+                Demo: {DEMO_LOGINS.driver.username} / {DEMO_LOGINS.driver.password}
+              </p>
+            )}
             <Link
               to="/"
               className="brut-label block text-center text-brand underline underline-offset-4"

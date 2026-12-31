@@ -53,3 +53,14 @@ export const EMERGENCY_STATUS_LABELS: Record<string, string> = {
   COMPLETED: "Completed",
   CANCELLED: "Cancelled",
 };
+
+/**
+ * Seeded demo logins, pre-filled by the dev server only. Production builds get
+ * null, so the credentials are not shipped in the public bundle.
+ */
+export const DEMO_LOGINS = (import.meta as any).env.DEV
+  ? {
+      admin: { username: "admin", password: "admin123" },
+      driver: { username: "driver1", password: "driver123" },
+    }
+  : null;

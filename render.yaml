@@ -1,0 +1,25 @@
+# Render Blueprint for the AEGIS backend. See docs/deployment.md.
+services:
+  - type: web
+    name: aegis-backend
+    runtime: docker
+    plan: free
+    # One instance only: the corridor engine and WebSocket hub live in memory.
+    numInstances: 1
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: /bin/sh -c "python -m app.database.seed && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /api/health
+    envVars:
+      - key: AEGIS_ENVIRONMENT
+        value: production
+      - key: AEGIS_SECRET_KEY
+        generateValue: true
+      # Render asks for these when the Blueprint is created (12+ characters).
+      - key: AEGIS_ADMIN_PASSWORD
+        sync: false
+      - key: AEGIS_DRIVER_PASSWORD
+        sync: false
+      # Narrow this to the Vercel URL once it is known.
+      - key: AEGIS_CORS_ORIGINS
+        value: "*"

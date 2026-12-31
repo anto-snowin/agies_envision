@@ -119,7 +119,9 @@ Open <http://localhost:5173>. For a two-phone demo, set `VITE_API_BASE` to your
 laptop's LAN IP (see [.env.example](.env.example)) and open the printed network
 URL on each phone.
 
-### Demo logins (fictional)
+### Demo logins (local development only)
+
+Deployed servers use private passwords; see [docs/deployment.md](docs/deployment.md).
 
 | Role   | Username  | Password   |
 |--------|-----------|------------|
@@ -140,7 +142,7 @@ laptop. See [docs/demo-guide.md](docs/demo-guide.md) for the full 3–5 minute s
 ## Tests
 
 ```bash
-# Backend — 26 tests. Run inside the project venv: it pins bcrypt==4.2.1,
+# Backend — 34 tests. Run inside the project venv: it pins bcrypt==4.2.1,
 # and a global Python with bcrypt>=5 breaks passlib 1.7.4 hashing.
 cd backend && .venv/Scripts/python -m pytest -q     # Windows
 cd backend && .venv/bin/python -m pytest -q         # macOS/Linux
@@ -163,6 +165,7 @@ See [docs/testing-guide.md](docs/testing-guide.md).
 - [database.md](docs/database.md) — schema & relationships
 - [api-documentation.md](docs/api-documentation.md) — endpoints & examples
 - [setup-guide.md](docs/setup-guide.md) — detailed setup
+- [deployment.md](docs/deployment.md) — hosting on Vercel and Render
 - [testing-guide.md](docs/testing-guide.md) — tests & scenarios
 - [demo-guide.md](docs/demo-guide.md) — hackathon demo script
 - [limitations.md](docs/limitations.md) — known limits & future work
