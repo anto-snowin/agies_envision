@@ -50,7 +50,10 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
 
   return (
     <div className="on-night grid min-h-full place-items-center bg-night px-4 py-10">
-      <div className="w-full max-w-sm">
+      <a href="#aegis-main" className="skip-link">
+        Skip to main content
+      </a>
+      <main id="aegis-main" tabIndex={-1} className="w-full max-w-sm focus:outline-none">
         <div className="mb-6 flex justify-center">
           <Wordmark surface="night" size="lg" />
         </div>
@@ -92,7 +95,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
             </Link>
           </form>
         </Card>
-      </div>
+      </main>
     </div>
   );
 }

@@ -94,6 +94,23 @@ describe("accessibility contracts", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("keeps focus inside an open Modal across parent re-renders and Tab", () => {
+    const modal = (n: number) => (
+      <Modal open title="Confirm" onClose={() => {}} footer={<button>Yes</button>}>
+        Update {n}
+      </Modal>
+    );
+    const { rerender } = render(modal(1));
+    const yes = screen.getByRole("button", { name: "Yes" });
+    yes.focus();
+    rerender(modal(2));
+    expect(yes).toHaveFocus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(screen.getByRole("button", { name: "Close dialog" })).toHaveFocus();
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(yes).toHaveFocus();
+  });
+
   it("renders nothing when a Modal is closed", () => {
     render(
       <Modal open={false} title="Confirm" onClose={() => {}}>

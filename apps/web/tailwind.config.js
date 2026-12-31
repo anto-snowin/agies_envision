@@ -91,9 +91,6 @@ export default {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.3" },
         },
-        "marquee-dash": {
-          to: { backgroundPositionX: "-32px" },
-        },
       },
       animation: {
         "pulse-ring": "pulse-ring 1.5s cubic-bezier(0.2,0.6,0.3,1) infinite",

@@ -60,7 +60,7 @@ Redesign phases:
 - [x] Phase 3 — Core application UI (shell, navigation, dashboard, auth)
 - [x] Phase 4 — Remaining pages, forms, tables, dialogs, map styling
 - [x] Phase 5 — Responsive layouts and accessibility
-- [ ] Phase 6 — Final QA and documentation
+- [x] Phase 6 — Final QA and documentation (frontend 41/41, backend 26/26)
 
 ## Notable decisions
 - Three interfaces delivered as one Vite app with route-isolated modules (see docs/architecture.md).

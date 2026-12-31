@@ -36,16 +36,16 @@ dashboard, all communicating over REST + WebSocket.
 ## Architecture (high level)
 
 ```
-Phone 1 (Emergency)  ─┐
-                      │  REST + WebSocket
-Phone 2 (Driver)  ───┼───────────────►  FastAPI backend ──► SQLite / PostgreSQL
-                      │                        │
-Laptop (Dashboard) ──┘                        ▼
-                                   AI engine: route · ETA · traffic
-                                   · corridor · signal state machine
-                                        │
-                                        ▼
-                                 Signal simulator (safe)
+Phone 1 (Emergency)  --+
+                       |   REST + WebSocket
+Phone 2 (Driver)  -----+-------------->  FastAPI backend --> SQLite / PostgreSQL
+                       |                      |
+Laptop (Dashboard) ----+                      v
+                                   AI engine: route - ETA - traffic
+                                   - corridor - signal state machine
+                                              |
+                                              v
+                                      Signal simulator (safe)
 ```
 
 Full diagrams: [docs/architecture.md](docs/architecture.md).
@@ -62,11 +62,27 @@ Full diagrams: [docs/architecture.md](docs/architecture.md).
 
 | Layer     | Technology |
 |-----------|------------|
-| Frontend  | React 18, TypeScript, Vite, Tailwind CSS, Leaflet + OpenStreetMap, lucide-react |
+| Frontend  | React 18, TypeScript, Vite, Tailwind CSS (neo-brutalist token set), Leaflet + OpenStreetMap, lucide-react |
 | Backend   | Python 3.11+, FastAPI, Pydantic v2, SQLAlchemy 2, WebSockets, JWT (python-jose), passlib/bcrypt |
 | Database  | SQLite (dev) · PostgreSQL-compatible (prod) · Alembic-ready |
 | Routing   | OSRM public API with a simulated straight-line fallback |
 | Testing   | Pytest (backend), Vitest + Testing Library (frontend) |
+
+---
+
+## Design
+
+The interface uses a **neo-brutalist** design system: saturated inks on warm
+paper, a single 3px ink border shared by every component, hard offset shadows
+instead of soft elevation, near-square corners, heavy Archivo display type and
+uppercase monospace micro-labels. The command dashboard inverts onto dark
+chrome so the operations map and status colours carry.
+
+Every colour pairing the interface renders is held above the WCAG AA threshold
+by an automated contrast test, and no state is conveyed by colour alone.
+
+Tokens, primitives and the accessibility commitments are documented in
+[docs/design-system.md](docs/design-system.md).
 
 ---
 
@@ -124,11 +140,16 @@ laptop. See [docs/demo-guide.md](docs/demo-guide.md) for the full 3–5 minute s
 ## Tests
 
 ```bash
-# Backend
-cd backend && pytest -q
+# Backend — 26 tests. Run inside the project venv: it pins bcrypt==4.2.1,
+# and a global Python with bcrypt>=5 breaks passlib 1.7.4 hashing.
+cd backend && .venv/Scripts/python -m pytest -q     # Windows
+cd backend && .venv/bin/python -m pytest -q         # macOS/Linux
 
-# Frontend
+# Frontend — 41 tests (component behaviour, a11y contracts, palette contrast)
 cd apps/web && npm test
+
+# Frontend type-check + production build
+cd apps/web && npm run build
 ```
 
 See [docs/testing-guide.md](docs/testing-guide.md).
@@ -138,6 +159,7 @@ See [docs/testing-guide.md](docs/testing-guide.md).
 ## Documentation
 
 - [architecture.md](docs/architecture.md) — system & sequence diagrams
+- [design-system.md](docs/design-system.md) — design tokens, primitives & accessibility
 - [database.md](docs/database.md) — schema & relationships
 - [api-documentation.md](docs/api-documentation.md) — endpoints & examples
 - [setup-guide.md](docs/setup-guide.md) — detailed setup

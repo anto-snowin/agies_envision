@@ -13,7 +13,6 @@
 @layer base {
   :root {
     color-scheme: light;
-    --aegis-border: 3px;
   }
 
   html,

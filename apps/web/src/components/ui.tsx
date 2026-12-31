@@ -64,6 +64,8 @@ export function Card({
   return (
     <div
       className={cx(
+        // min-w-0 lets a card shrink inside a grid so wide tables scroll in it.
+        "min-w-0",
         edge(surface, shadow),
         onNight ? "bg-night-raised text-paper" : "bg-paper-raised text-ink",
         className,
@@ -254,13 +256,13 @@ export function Stat({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="brut-label opacity-80">{label}</span>
-        {icon && <span className="shrink-0 opacity-90">{icon}</span>}
+        <span className="brut-label">{label}</span>
+        {icon && <span className="shrink-0">{icon}</span>}
       </div>
       <div className="mt-1 font-display text-3xl font-black leading-none tracking-tight">
         {value}
       </div>
-      {hint && <p className="mt-1 font-mono text-[10px] uppercase opacity-70">{hint}</p>}
+      {hint && <p className="mt-1 font-mono text-[10px] uppercase">{hint}</p>}
     </div>
   );
 }
@@ -396,9 +398,9 @@ export function Toggle({
       <span
         aria-hidden="true"
         className={cx(
-          "absolute top-0.5 h-6 w-6 border-2 transition-all duration-100",
+          "absolute top-px h-6 w-6 border-2 transition-all duration-100",
           onNight ? "border-paper bg-night-raised" : "border-ink bg-paper-raised",
-          checked ? "left-[34px]" : "left-0.5",
+          checked ? "left-[33px]" : "left-px",
         )}
       />
     </button>
@@ -594,8 +596,8 @@ export function EmptyState({
 /* ------------------------------------------------------------------ Modal */
 
 /**
- * Hard-edged dialog. Traps nothing fancy: it closes on Escape and on backdrop
- * click, moves focus to the panel on open, and restores it on close.
+ * Hard-edged dialog. Closes on Escape and on backdrop click, moves focus to the
+ * panel on open, keeps Tab inside it, and restores focus on close.
  */
 export function Modal({
   open,
@@ -612,20 +614,39 @@ export function Modal({
 }) {
   const panelRef = React.useRef<HTMLDivElement>(null);
   const restoreRef = React.useRef<Element | null>(null);
+  // Held in a ref so a parent re-render (the dashboard re-renders on every live
+  // update) does not re-run the effect and pull focus back to the panel.
+  const onCloseRef = React.useRef(onClose);
+  onCloseRef.current = onClose;
 
   React.useEffect(() => {
     if (!open) return;
     restoreRef.current = document.activeElement;
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const items = panelRef.current.querySelectorAll<HTMLElement>(
+        "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)",
+      );
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panelRef.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
       (restoreRef.current as HTMLElement | null)?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (

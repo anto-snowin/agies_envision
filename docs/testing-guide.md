@@ -1,12 +1,16 @@
 # AEGIS — Testing Guide
 
-## Backend (Pytest)
+## Backend (Pytest) — 26 tests
 
 ```bash
 cd backend
 .venv\Scripts\activate         # or source .venv/bin/activate
 pytest -q
 ```
+
+Activate the project virtualenv first. It pins `bcrypt==4.2.1`; a global Python
+with `bcrypt>=5` raises `ValueError: password cannot be longer than 72 bytes`
+from `passlib 1.7.4`, and every auth-dependent test then errors in setup.
 
 Tests use an **isolated temporary SQLite database** and neutralise the engine
 background loop (large tick interval) so corridor logic is exercised
@@ -19,15 +23,21 @@ deterministically via direct calls.
 | `test_api.py` | Scenarios 1–3, 8, 9: emergency creation, assignment & accept, GPS tracking, cancellation, manual-override RBAC, illegal manual transition, AI toggle. |
 | `test_corridor.py` | Scenarios 4–7: preparation, priority→active, passage & corridor progression, stale-GPS SAFE_MODE, AI-off suppresses priority. |
 
-## Frontend (Vitest)
+## Frontend (Vitest) — 41 tests
 
 ```bash
 cd apps/web
-npm test
+npm test          # unit tests
+npm run build     # type-check + production build
 ```
 
-Covers shared UI components and the constants mapping (every signal state has a
-colour; status labels exist).
+| File | Covers |
+|------|--------|
+| `src/test/ui.test.tsx` | Design-system primitives: rendering, click and disabled behaviour, and the accessibility contract each one promises — `Toggle` as a `role="switch"` with `aria-checked`, `Field` label and `aria-invalid` wiring, `Alert` choosing `alert` vs `status`, `ChoiceTile` reporting `aria-pressed`, `Modal` as a labelled dialog that closes on Escape, `ConnDot` stating connection in text. Also the constants mapping. |
+| `src/test/contrast.test.ts` | Palette contrast guard: 19 text pairings at 4.5:1, both focus-ring surfaces at 3:1, the signal-state fill/foreground maps, and the traffic-light bulbs. |
+
+Adding a signal state means adding it to **both** `SIGNAL_STATE_COLORS` and
+`SIGNAL_STATE_ON_COLORS`; the contrast suite fails otherwise.
 
 ## Required scenario coverage
 

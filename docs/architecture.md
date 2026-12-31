@@ -114,6 +114,23 @@ role-scoped auth and WebSocket channels). This is the "improve the structure
 when justified" allowance in the brief. Splitting into three deployables later
 is mechanical (each interface folder is self-contained).
 
+### Frontend module map
+
+| Area | Module |
+|------|--------|
+| Route table | `src/main.tsx` |
+| Design tokens | `tailwind.config.js`, `src/index.css` |
+| UI primitives | `src/components/ui.tsx` |
+| Application chrome | `src/components/AppShell.tsx` |
+| Map rendering | `src/components/{MapView,LocationPicker}.tsx` |
+| Map marker factories | `src/components/mapMarkers.ts` |
+| API client | `src/lib/api.ts` |
+| Live data hooks | `src/lib/{useWebSocket,useGeolocation}.ts` |
+| Dashboard state | `src/interfaces/dashboard/useDashboardState.ts` |
+
+Pages compose the primitives in `ui.tsx` rather than hand-rolling borders,
+shadows or accent colours. See [design-system.md](design-system.md).
+
 ## 6. Backend module map
 
 | Area | Module |

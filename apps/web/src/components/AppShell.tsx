@@ -106,7 +106,7 @@ export function AppShell({
     <div
       className={cx(
         "flex min-h-full flex-col",
-        onNight ? "on-night bg-night text-paper" : "bg-paper text-ink",
+        onNight ? "on-night bg-night text-paper" : "text-ink",
       )}
     >
       {/* First tab stop on every page: jump past the masthead to the content. */}
