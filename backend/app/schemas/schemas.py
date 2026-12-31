@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
+from typing import Annotated, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.core.constants import EmergencyCategory
 
@@ -29,6 +29,39 @@ class UserOut(BaseModel):
     username: str
     full_name: str
     role: str
+
+
+# ---------- Driver accounts ----------
+class DriverCreate(BaseModel):
+    full_name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)
+    ]
+    username: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True, to_lower=True, min_length=3, max_length=64,
+            pattern=r"^[A-Za-z0-9._-]+$",
+        ),
+    ]
+    password: str = Field(min_length=12)
+    phone: Annotated[str, StringConstraints(strip_whitespace=True, max_length=32)] = ""
+    home_lat: float = Field(ge=-90, le=90)
+    home_lng: float = Field(ge=-180, le=180)
+
+    @field_validator("password")
+    @classmethod
+    def _fits_bcrypt(cls, value: str) -> str:
+        # bcrypt ignores everything past 72 bytes.
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password is too long (72 bytes maximum)")
+        return value
+
+
+class DriverCreated(BaseModel):
+    username: str
+    full_name: str
+    driver_code: str
+    ambulance_code: str
 
 
 # ---------- Emergency ----------

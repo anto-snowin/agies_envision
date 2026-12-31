@@ -48,6 +48,21 @@ offer the nearest available ambulance.
 { "lat": 12.97, "lng": 77.60, "speed_kmh": 42.0, "accuracy_m": 8.0, "source": "gps" }
 ```
 
+## Driver accounts (auth: ADMIN)
+
+### `POST /api/drivers`
+Creates the driver's login, profile and ambulance in one transaction.
+```json
+// request (password: 12+ characters, 72 bytes maximum; phone optional)
+{ "full_name": "Meera Rao", "username": "meera.rao", "password": "...",
+  "phone": "+91...", "home_lat": 12.9719, "home_lng": 77.5937 }
+// 201
+{ "username": "meera.rao", "full_name": "Meera Rao",
+  "driver_code": "DRV-003", "ambulance_code": "AMB-103" }
+```
+Usernames are saved in lowercase; a taken one returns `409`. The ambulance
+starts `OFFLINE` at the given base until the driver goes online.
+
 ## Signals (monitor: any auth; override: ADMIN)
 
 - `GET /api/signals` — list signals.

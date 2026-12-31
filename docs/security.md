@@ -9,7 +9,7 @@
   stored or logged.
 - **Role-based access control**: `PUBLIC_USER`, `AMBULANCE_DRIVER`, `ADMIN`.
   - Signal override, AI toggle, simulation control, emergency list/cancel,
-    audit log → **ADMIN only**.
+    audit log, adding drivers → **ADMIN only**.
   - GPS posting, assignment accept/journey actions → **driver only**, and only
     for the driver's own ambulance/assignment.
   - Emergency *reporting* and *status polling* are public by design (guest

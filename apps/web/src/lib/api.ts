@@ -60,7 +60,10 @@ async function request<T>(
     let detail = `Request failed (${resp.status})`;
     try {
       const body = await resp.json();
-      detail = body.detail || detail;
+      // Validation errors (422) arrive as a list rather than a string.
+      detail = Array.isArray(body.detail)
+        ? body.detail.map((d: any) => `${d.loc?.at(-1) ?? "input"}: ${d.msg}`).join("; ")
+        : body.detail || detail;
     } catch {
       /* ignore */
     }
@@ -68,6 +71,22 @@ async function request<T>(
   }
   if (resp.status === 204) return undefined as T;
   return (await resp.json()) as T;
+}
+
+export interface NewDriver {
+  full_name: string;
+  username: string;
+  password: string;
+  phone: string;
+  home_lat: number;
+  home_lng: number;
+}
+
+export interface CreatedDriver {
+  username: string;
+  full_name: string;
+  driver_code: string;
+  ambulance_code: string;
 }
 
 export const api = {
@@ -104,6 +123,8 @@ export const api = {
     request<any>("/api/gps", { method: "POST", body: JSON.stringify(body) }, true),
 
   // Admin / system
+  createDriver: (body: NewDriver) =>
+    request<CreatedDriver>("/api/drivers", { method: "POST", body: JSON.stringify(body) }, true),
   snapshot: () => request<any>("/api/system/snapshot", {}, true),
   systemSettings: () => request<any>("/api/system/settings", {}, true),
   toggleAi: (enabled: boolean) =>

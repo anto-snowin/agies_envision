@@ -1,6 +1,6 @@
 # AEGIS — Testing Guide
 
-## Backend (Pytest) — 34 tests
+## Backend (Pytest) — 44 tests
 
 ```bash
 cd backend
@@ -21,10 +21,11 @@ deterministically via direct calls.
 | `test_signal_engine.py` | Safe state machine: prepare, no-jump-to-green, clearance intervals, min-green, restore sequence, SAFE_MODE, manual freeze, illegal transitions. |
 | `test_engines.py` | Geo distance/interpolation/projection, ETA (distance + traffic), traffic factors, route-switch threshold (anti-flapping). |
 | `test_api.py` | Scenarios 1–3, 8, 9: emergency creation, assignment & accept, GPS tracking, cancellation, manual-override RBAC, illegal manual transition, AI toggle. |
+| `test_drivers.py` | Admin-only driver registration: login, profile and ambulance created together or not at all, duplicate usernames, input validation. |
 | `test_config.py` | Production refuses to start on default or short credentials. |
 | `test_corridor.py` | Scenarios 4–7: preparation, priority→active, passage & corridor progression, stale-GPS SAFE_MODE, AI-off suppresses priority. |
 
-## Frontend (Vitest) — 41 tests
+## Frontend (Vitest) — 44 tests
 
 ```bash
 cd apps/web
@@ -35,6 +36,7 @@ npm run build     # type-check + production build
 | File | Covers |
 |------|--------|
 | `src/test/ui.test.tsx` | Design-system primitives: rendering, click and disabled behaviour, and the accessibility contract each one promises — `Toggle` as a `role="switch"` with `aria-checked`, `Field` label and `aria-invalid` wiring, `Alert` choosing `alert` vs `status`, `ChoiceTile` reporting `aria-pressed`, `Modal` as a labelled dialog that closes on Escape, `ConnDot` stating connection in text. Also the constants mapping. |
+| `src/test/addDriver.test.tsx` | Add driver form: validation, submitted details, success and server-error states. |
 | `src/test/contrast.test.ts` | Palette contrast guard: 19 text pairings at 4.5:1, both focus-ring surfaces at 3:1, the signal-state fill/foreground maps, and the traffic-light bulbs. |
 
 Adding a signal state means adding it to **both** `SIGNAL_STATE_COLORS` and

@@ -43,6 +43,9 @@ Usernames are `admin`, `driver1` and `driver2`; both drivers share one password.
 With `AEGIS_ENVIRONMENT=production` the backend refuses to start on default or
 short credentials. Production frontend builds do not pre-fill or show logins.
 
+Admins can add drivers from the dashboard. On the free plan those accounts are
+lost whenever the database resets (see below).
+
 ## Free plan limits
 
 - The backend sleeps when idle, so the first request afterwards is slow.

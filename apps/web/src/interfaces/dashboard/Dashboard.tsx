@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   LogOut, Siren, Ambulance, TrafficCone, Activity, Cpu, Pause, Play,
-  Radio, Gauge, Inbox,
+  Radio, Gauge, Inbox, UserPlus,
 } from "lucide-react";
 import { api, ApiError, saveAuth, getToken, clearAuth } from "../../lib/api";
 import {
@@ -12,6 +12,7 @@ import {
 } from "../../components/ui";
 import { AppShell, PrototypeFooter, Wordmark } from "../../components/AppShell";
 import { useDashboardState } from "./useDashboardState";
+import AddDriverModal from "./AddDriverModal";
 import MapView from "../../components/MapView";
 import { SIGNAL_STATE_COLORS, SIGNAL_STATE_ON_COLORS, LIGHT_COLORS, DEMO_LOGINS } from "../../lib/constants";
 import type { SignalRow } from "../../lib/types";
@@ -110,6 +111,7 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
   const { snap, connected, reloadSnapshot } = useDashboardState();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [addingDriver, setAddingDriver] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<string | null>(null);
 
   if (!snap) {
@@ -342,10 +344,16 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
             surface="night"
             title="Ambulance monitoring"
             icon={<Ambulance className="h-3.5 w-3.5" aria-hidden="true" />}
+            actions={
+              <Button size="sm" onClick={() => setAddingDriver(true)}>
+                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add driver
+              </Button>
+            }
           >
             {snap.ambulances.length === 0 ? (
               <EmptyState surface="night" title="No ambulances registered" icon={<Ambulance className="h-6 w-6" />}>
-                Seed the demo database to populate the fleet.
+                Add a driver to register their ambulance.
               </EmptyState>
             ) : (
               <TableWrap className="max-h-80">
@@ -392,6 +400,14 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
           </Card>
         </div>
       </div>
+
+      {addingDriver && (
+        <AddDriverModal
+          defaultBase={center}
+          onClose={() => setAddingDriver(false)}
+          onCreated={reloadSnapshot}
+        />
+      )}
 
       <Modal
         open={cancelTarget !== null}

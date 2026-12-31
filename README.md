@@ -129,6 +129,9 @@ Deployed servers use private passwords; see [docs/deployment.md](docs/deployment
 | Driver | `driver1` | `driver123`|
 | Driver | `driver2` | `driver123`|
 
+To add more drivers, sign in to `/dashboard` as admin and choose **Add driver**
+under Ambulance monitoring.
+
 ---
 
 ## Run the demo without phones
@@ -142,12 +145,12 @@ laptop. See [docs/demo-guide.md](docs/demo-guide.md) for the full 3–5 minute s
 ## Tests
 
 ```bash
-# Backend — 34 tests. Run inside the project venv: it pins bcrypt==4.2.1,
+# Backend — 44 tests. Run inside the project venv: it pins bcrypt==4.2.1,
 # and a global Python with bcrypt>=5 breaks passlib 1.7.4 hashing.
 cd backend && .venv/Scripts/python -m pytest -q     # Windows
 cd backend && .venv/bin/python -m pytest -q         # macOS/Linux
 
-# Frontend — 41 tests (component behaviour, a11y contracts, palette contrast)
+# Frontend — 44 tests (component behaviour, a11y contracts, palette contrast)
 cd apps/web && npm test
 
 # Frontend type-check + production build

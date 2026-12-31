@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, driver, emergencies, gps, signals, system, ws
+from app.api import auth, driver, drivers, emergencies, gps, signals, system, ws
 from app.core.config import settings
 from app.database.db import SessionLocal, init_db
 from app.services import engine_runtime, settings_store
@@ -54,6 +54,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(emergencies.router)
 app.include_router(driver.router)
+app.include_router(drivers.router)
 app.include_router(gps.router)
 app.include_router(signals.router)
 app.include_router(system.router)
