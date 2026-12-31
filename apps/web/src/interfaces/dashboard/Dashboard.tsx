@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  ShieldCheck, LogOut, Loader2, Siren, Ambulance, TrafficCone,
-  Activity, Cpu, Pause, Play, Power, Radio, Hospital, Gauge,
+  LogOut, Siren, Ambulance, TrafficCone, Activity, Cpu, Pause, Play,
+  Radio, Gauge, Inbox,
 } from "lucide-react";
 import { api, ApiError, saveAuth, getToken, clearAuth } from "../../lib/api";
-import { Button, Card, Badge, Stat, ConnDot, SimTag } from "../../components/ui";
+import {
+  Button, Card, Badge, Stat, ConnDot, SimTag, Field, Input, Alert, Toggle,
+  Modal, Spinner, LoadingPanel, EmptyState, TableWrap, Table, Th, Td,
+  IconButton, HazardNote, cx, type Tone,
+} from "../../components/ui";
+import { AppShell, PrototypeFooter, Wordmark } from "../../components/AppShell";
 import { useDashboardState } from "./useDashboardState";
 import MapView from "../../components/MapView";
 import { SIGNAL_STATE_COLORS, LIGHT_COLORS } from "../../lib/constants";
@@ -16,6 +21,8 @@ export default function Dashboard() {
   if (!authed) return <AdminLogin onLogin={() => setAuthed(true)} />;
   return <DashboardMain onLogout={() => setAuthed(false)} />;
 }
+
+/* ------------------------------------------------------------------ auth */
 
 function AdminLogin({ onLogin }: { onLogin: () => void }) {
   const [username, setUsername] = useState("admin");
@@ -42,72 +49,98 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
   }
 
   return (
-    <div className="grid min-h-full place-items-center bg-navy-900 px-4">
-      <Card title="AEGIS Command — Admin Login" className="w-full max-w-sm space-y-3 p-5">
-        <input
-          className="w-full rounded-lg border border-navy-600 bg-navy-900 px-3 py-2.5 text-sm text-white outline-none focus:border-aegis-blue"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <input
-          type="password"
-          className="w-full rounded-lg border border-navy-600 bg-navy-900 px-3 py-2.5 text-sm text-white outline-none focus:border-aegis-blue"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && go()}
-        />
-        {err && <p className="text-sm text-red-300">{err}</p>}
-        <Button className="w-full" onClick={go} disabled={busy}>
-          {busy ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Sign in"}
-        </Button>
-        <p className="text-center text-[11px] text-slate-600">Demo: admin / admin123</p>
-        <Link to="/" className="block text-center text-xs text-slate-500 hover:text-slate-300">Home</Link>
-      </Card>
+    <div className="on-night grid min-h-full place-items-center bg-night px-4 py-10">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex justify-center">
+          <Wordmark surface="night" size="lg" />
+        </div>
+        <Card surface="night" title="Command centre — sign in" shadow="lg">
+          <form
+            className="space-y-4 p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              go();
+            }}
+          >
+            <Field label="Username" htmlFor="admin-user" className="[&_label]:text-paper">
+              <Input
+                id="admin-user"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </Field>
+            <Field label="Password" htmlFor="admin-pass" className="[&_label]:text-paper">
+              <Input
+                id="admin-pass"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Field>
+            {err && <Alert kind="error">{err}</Alert>}
+            <Button type="submit" block size="lg" disabled={busy}>
+              {busy ? <Spinner label="Signing in" /> : "Sign in"}
+            </Button>
+            <p className="brut-label text-center text-paper/60">Demo: admin / admin123</p>
+            <Link
+              to="/"
+              className="brut-label block text-center text-signal-amber underline underline-offset-4"
+            >
+              Back to interfaces
+            </Link>
+          </form>
+        </Card>
+      </div>
     </div>
   );
 }
 
+/* ------------------------------------------------------------- dashboard */
+
 function DashboardMain({ onLogout }: { onLogout: () => void }) {
-  const { snap, corridors, connected, reloadSnapshot } = useDashboardState();
+  const { snap, connected, reloadSnapshot } = useDashboardState();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<string | null>(null);
 
   if (!snap) {
-    return (
-      <div className="grid min-h-full place-items-center bg-navy-900 text-slate-400">
-        <div className="flex items-center gap-2">
-          <Loader2 className="h-5 w-5 animate-spin" /> Connecting to AEGIS command server…
-        </div>
-      </div>
-    );
+    return <LoadingPanel surface="night">Connecting to AEGIS command server</LoadingPanel>;
   }
 
   const stats = snap.stats;
-  const activeAmb = snap.ambulances.find((a) => a.lat != null && a.status !== "OFFLINE" && a.status !== "AVAILABLE");
+  const activeAmb = snap.ambulances.find(
+    (a) => a.lat != null && a.status !== "OFFLINE" && a.status !== "AVAILABLE",
+  );
   const follow = activeAmb?.lat != null ? ([activeAmb.lat, activeAmb.lng!] as [number, number]) : null;
   const center: [number, number] = snap.signals[0]
     ? [snap.signals[0].lat, snap.signals[0].lng]
     : [12.9611, 77.603];
 
-  async function toggleAi() {
+  async function guard(fn: () => Promise<unknown>, failMsg: string) {
     setBusy(true);
-    try { await api.toggleAi(!stats.ai_enabled); await reloadSnapshot(); } finally { setBusy(false); }
+    setError(null);
+    try {
+      await fn();
+      await reloadSnapshot();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : failMsg);
+    } finally {
+      setBusy(false);
+    }
   }
-  async function togglePause() {
-    setBusy(true);
-    try { await api.pauseSim(!stats.simulation_paused); await reloadSnapshot(); } finally { setBusy(false); }
-  }
-  async function override(code: string, body: any) {
-    setBusy(true);
-    try { await api.overrideSignal(code, body); await reloadSnapshot(); }
-    catch (e) { alert(e instanceof ApiError ? e.message : "Override failed"); }
-    finally { setBusy(false); }
-  }
-  async function cancelEmergency(code: string) {
-    if (!confirm(`Cancel emergency ${code}? This stops its corridor and restores signals.`)) return;
-    setBusy(true);
-    try { await api.cancelEmergency(code); await reloadSnapshot(); } finally { setBusy(false); }
+
+  const toggleAi = () => guard(() => api.toggleAi(!stats.ai_enabled), "Could not toggle the AI engine");
+  const togglePause = () =>
+    guard(() => api.pauseSim(!stats.simulation_paused), "Could not change the simulation state");
+  const override = (code: string, body: any) =>
+    guard(() => api.overrideSignal(code, body), "Override failed");
+
+  async function confirmCancel() {
+    const code = cancelTarget;
+    setCancelTarget(null);
+    if (code) await guard(() => api.cancelEmergency(code), "Could not cancel the emergency");
   }
 
   const activeEmergencies = snap.emergencies.filter(
@@ -115,39 +148,65 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
   );
 
   return (
-    <div className="min-h-full bg-navy-900 pb-10">
-      {/* Header */}
-      <header className="sticky top-0 z-[500] flex items-center justify-between border-b border-navy-600/60 bg-navy-900/90 px-5 py-3 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-6 w-6 text-aegis-blue" />
-          <span className="text-lg font-extrabold text-white">AEGIS</span>
-          <span className="ml-2 rounded bg-navy-700 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-400">Command Centre</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <ConnDot connected={connected} />
-          <Badge tone={stats.ai_enabled ? "green" : "red"}>AI {stats.ai_enabled ? "ON" : "OFF"}</Badge>
-          <button onClick={() => { clearAuth(); onLogout(); }} title="Log out">
-            <LogOut className="h-5 w-5 text-slate-400 hover:text-slate-200" />
-          </button>
-        </div>
-      </header>
+    <AppShell
+      surface="night"
+      width="wide"
+      title={<Wordmark surface="night" size="sm" tag="Command Centre" />}
+      right={
+        <>
+          <ConnDot connected={connected} surface="night" />
+          <Badge tone={stats.ai_enabled ? "green" : "red"}>
+            AI {stats.ai_enabled ? "On" : "Off"}
+          </Badge>
+          <IconButton
+            label="Log out"
+            variant="night"
+            onClick={() => {
+              clearAuth();
+              onLogout();
+            }}
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+          </IconButton>
+        </>
+      }
+      footer={<PrototypeFooter surface="night" />}
+    >
+      <div className="space-y-5">
+        {error && (
+          <Alert kind="error" className="shadow-brut-sm-light">
+            {error}
+          </Alert>
+        )}
 
-      <div className="mx-auto max-w-7xl space-y-5 px-5 pt-5">
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
-          <Stat label="Total" value={stats.total_emergencies} icon={<Siren className="h-4 w-4 text-slate-500" />} />
-          <Stat label="Active" value={stats.active_emergencies} tone="red" icon={<Activity className="h-4 w-4 text-aegis-red" />} />
-          <Stat label="Available" value={stats.available_ambulances} tone="green" icon={<Ambulance className="h-4 w-4 text-aegis-green" />} />
-          <Stat label="Assigned" value={stats.assigned_ambulances} tone="blue" icon={<Ambulance className="h-4 w-4 text-aegis-blue" />} />
-          <Stat label="Corridors" value={stats.active_corridors} tone="blue" icon={<Radio className="h-4 w-4 text-aegis-blue" />} />
-          <Stat label="Priorities" value={stats.active_priorities} tone="amber" icon={<TrafficCone className="h-4 w-4 text-aegis-amber" />} />
-          <Stat label="Health" value={stats.system_health} tone="green" icon={<Gauge className="h-4 w-4 text-aegis-green" />} />
-        </div>
+        {/* Metrics */}
+        <section aria-label="System metrics">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
+            <Stat label="Total" value={stats.total_emergencies} icon={<Siren className="h-4 w-4" />} />
+            <Stat label="Active" value={stats.active_emergencies} tone="red" icon={<Activity className="h-4 w-4" />} />
+            <Stat label="Available" value={stats.available_ambulances} tone="green" icon={<Ambulance className="h-4 w-4" />} />
+            <Stat label="Assigned" value={stats.assigned_ambulances} tone="blue" icon={<Ambulance className="h-4 w-4" />} />
+            <Stat label="Corridors" value={stats.active_corridors} tone="violet" icon={<Radio className="h-4 w-4" />} />
+            <Stat label="Priorities" value={stats.active_priorities} tone="amber" icon={<TrafficCone className="h-4 w-4" />} />
+            <Stat
+              label="Health"
+              value={stats.system_health}
+              tone="cyan"
+              icon={<Gauge className="h-4 w-4" />}
+              className="col-span-2 sm:col-span-1 [&>div:last-child]:text-xl"
+            />
+          </div>
+        </section>
 
         <div className="grid gap-5 lg:grid-cols-3">
           {/* Map */}
-          <Card title="Live Operations Map" icon={<Activity className="h-4 w-4 text-aegis-blue" />} className="lg:col-span-2">
-            <div className="h-[460px] overflow-hidden rounded-b-xl">
+          <Card
+            surface="night"
+            title="Live operations map"
+            icon={<Activity className="h-3.5 w-3.5" aria-hidden="true" />}
+            className="lg:col-span-2"
+          >
+            <div className="h-[380px] sm:h-[460px]">
               <MapView
                 center={center}
                 zoom={14}
@@ -160,16 +219,19 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
             </div>
           </Card>
 
-          {/* System controls */}
-          <Card title="System Control" icon={<Cpu className="h-4 w-4 text-aegis-blue" />} className="p-4">
-            <div className="space-y-3">
+          {/* System control */}
+          <Card
+            surface="night"
+            title="System control"
+            icon={<Cpu className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
+            <div className="space-y-3 p-3">
               <ControlRow
-                label="AI Decision Engine"
+                label="AI decision engine"
                 desc="Automatic priority generation"
                 on={stats.ai_enabled}
                 onToggle={toggleAi}
                 disabled={busy}
-                onIcon={<Power className="h-4 w-4" />}
               />
               <ControlRow
                 label="Simulation"
@@ -177,174 +239,304 @@ function DashboardMain({ onLogout }: { onLogout: () => void }) {
                 on={!stats.simulation_paused}
                 onToggle={togglePause}
                 disabled={busy}
-                onIcon={stats.simulation_paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                icon={
+                  stats.simulation_paused ? (
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                  )
+                }
               />
-              <div className="rounded-lg bg-navy-700/40 p-3 text-[11px] leading-relaxed text-slate-400">
-                <b className="text-slate-300">Safety note:</b> AI OFF disables automatic
-                priority only — safety constraints, signal restoration and audit logging
-                stay active. All signal control is a <SimTag /> simulation, not a certified
-                traffic controller.
-              </div>
+              <HazardNote>
+                <b className="font-extrabold text-ink">Safety note.</b> Turning the AI off
+                disables automatic priority only — safety constraints, signal restoration and
+                audit logging stay active. All signal control is a <SimTag /> simulation, not
+                a certified traffic controller.
+              </HazardNote>
             </div>
           </Card>
         </div>
 
-        {/* Signal Simulator */}
-        <Card title="Traffic Signal Simulator" icon={<TrafficCone className="h-4 w-4 text-aegis-amber" />} className="p-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {snap.signals.map((s) => (
-              <SignalCard key={s.id} s={s} onOverride={override} busy={busy} />
-            ))}
-          </div>
+        {/* Signal simulator */}
+        <Card
+          surface="night"
+          title="Traffic signal simulator"
+          icon={<TrafficCone className="h-3.5 w-3.5" aria-hidden="true" />}
+          actions={<Badge tone="amber">{snap.signals.length} nodes</Badge>}
+        >
+          {snap.signals.length === 0 ? (
+            <EmptyState surface="night" title="No signals registered" icon={<TrafficCone className="h-6 w-6" />}>
+              Seed the demo database to populate the intersection network.
+            </EmptyState>
+          ) : (
+            <div className="grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {snap.signals.map((s) => (
+                <SignalCard key={s.id} s={s} onOverride={override} busy={busy} />
+              ))}
+            </div>
+          )}
         </Card>
 
+        {/* Monitoring tables */}
         <div className="grid gap-5 lg:grid-cols-2">
-          {/* Emergencies */}
-          <Card title="Emergency Monitoring" icon={<Siren className="h-4 w-4 text-aegis-red" />} className="p-0">
-            <div className="max-h-80 overflow-auto">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-navy-800 text-left text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="px-4 py-2">ID</th><th className="px-2 py-2">Type</th>
-                    <th className="px-2 py-2">Status</th><th className="px-2 py-2">Src</th>
-                    <th className="px-2 py-2"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {snap.emergencies.length === 0 && (
-                    <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">No emergencies yet</td></tr>
-                  )}
-                  {snap.emergencies.map((e) => (
-                    <tr key={e.id} className="border-t border-navy-700/50">
-                      <td className="px-4 py-2 font-mono text-xs text-aegis-blue">{e.public_code}</td>
-                      <td className="px-2 py-2 text-xs">{e.category}</td>
-                      <td className="px-2 py-2"><Badge tone={statusTone(e.status)}>{e.status}</Badge></td>
-                      <td className="px-2 py-2 text-xs">{e.location_source === "gps" ? "GPS" : <SimTag />}</td>
-                      <td className="px-2 py-2">
-                        {!["COMPLETED", "CANCELLED"].includes(e.status) && (
-                          <button onClick={() => cancelEmergency(e.public_code)} className="text-xs text-red-300 hover:text-red-200">Cancel</button>
-                        )}
-                      </td>
+          <Card
+            surface="night"
+            title="Emergency monitoring"
+            icon={<Siren className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
+            {snap.emergencies.length === 0 ? (
+              <EmptyState surface="night" title="No emergencies yet" icon={<Inbox className="h-6 w-6" />}>
+                Reports submitted from the emergency app appear here immediately.
+              </EmptyState>
+            ) : (
+              <TableWrap className="max-h-80">
+                <Table>
+                  <thead>
+                    <tr>
+                      <Th>ID</Th>
+                      <Th>Type</Th>
+                      <Th>Status</Th>
+                      <Th>Source</Th>
+                      <Th className="text-right">Action</Th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="bg-paper-raised text-ink">
+                    {snap.emergencies.map((e) => (
+                      <tr key={e.id} className="hover:bg-paper-sunk">
+                        <Td className="font-mono text-xs font-bold text-brand">{e.public_code}</Td>
+                        <Td className="text-xs font-semibold">{e.category.replace(/_/g, " ")}</Td>
+                        <Td>
+                          <Badge tone={statusTone(e.status)}>{e.status.replace(/_/g, " ")}</Badge>
+                        </Td>
+                        <Td>
+                          {e.location_source === "gps" ? <Badge tone="green">GPS</Badge> : <SimTag />}
+                        </Td>
+                        <Td className="text-right">
+                          {!["COMPLETED", "CANCELLED"].includes(e.status) && (
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              disabled={busy}
+                              onClick={() => setCancelTarget(e.public_code)}
+                            >
+                              Cancel
+                            </Button>
+                          )}
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </TableWrap>
+            )}
           </Card>
 
-          {/* Ambulances */}
-          <Card title="Ambulance Monitoring" icon={<Ambulance className="h-4 w-4 text-aegis-green" />} className="p-0">
-            <div className="max-h-80 overflow-auto">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-navy-800 text-left text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="px-4 py-2">Unit</th><th className="px-2 py-2">Status</th>
-                    <th className="px-2 py-2">Speed</th><th className="px-2 py-2">GPS</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {snap.ambulances.map((a) => (
-                    <tr key={a.id} className="border-t border-navy-700/50">
-                      <td className="px-4 py-2 font-mono text-xs text-slate-200">{a.code}</td>
-                      <td className="px-2 py-2"><Badge tone={a.status === "EN_ROUTE" ? "blue" : a.status === "AVAILABLE" ? "green" : "slate"}>{a.status}</Badge></td>
-                      <td className="px-2 py-2 text-xs">{a.speed_kmh != null ? `${a.speed_kmh.toFixed(0)} km/h` : "—"}</td>
-                      <td className="px-2 py-2">{a.gps_fresh ? <Badge tone="green">fresh</Badge> : <Badge tone="amber">stale</Badge>}</td>
+          <Card
+            surface="night"
+            title="Ambulance monitoring"
+            icon={<Ambulance className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
+            {snap.ambulances.length === 0 ? (
+              <EmptyState surface="night" title="No ambulances registered" icon={<Ambulance className="h-6 w-6" />}>
+                Seed the demo database to populate the fleet.
+              </EmptyState>
+            ) : (
+              <TableWrap className="max-h-80">
+                <Table>
+                  <thead>
+                    <tr>
+                      <Th>Unit</Th>
+                      <Th>Status</Th>
+                      <Th>Speed</Th>
+                      <Th>GPS</Th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="bg-paper-raised text-ink">
+                    {snap.ambulances.map((a) => (
+                      <tr key={a.id} className="hover:bg-paper-sunk">
+                        <Td className="font-mono text-xs font-bold">{a.code}</Td>
+                        <Td>
+                          <Badge
+                            tone={
+                              a.status === "EN_ROUTE"
+                                ? "blue"
+                                : a.status === "AVAILABLE"
+                                  ? "green"
+                                  : "slate"
+                            }
+                          >
+                            {a.status.replace(/_/g, " ")}
+                          </Badge>
+                        </Td>
+                        <Td className="font-mono text-xs">
+                          {a.speed_kmh != null ? `${a.speed_kmh.toFixed(0)} km/h` : "--"}
+                        </Td>
+                        <Td>
+                          <Badge tone={a.gps_fresh ? "green" : "amber"}>
+                            {a.gps_fresh ? "Fresh" : "Stale"}
+                          </Badge>
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </TableWrap>
+            )}
           </Card>
         </div>
-
-        <p className="text-center text-xs text-slate-600">
-          AEGIS prototype · Signal control is a software simulation only ·
-          Simulated traffic density is not live traffic data.
-        </p>
       </div>
-    </div>
-  );
-}
 
-function ControlRow({ label, desc, on, onToggle, disabled, onIcon }: any) {
-  return (
-    <div className="flex items-center justify-between rounded-lg bg-navy-700/40 px-3 py-2.5">
-      <div>
-        <p className="text-sm font-semibold text-white">{label}</p>
-        <p className="text-[11px] text-slate-500">{desc}</p>
-      </div>
-      <button
-        onClick={onToggle}
-        disabled={disabled}
-        className={`flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${on ? "bg-aegis-green/20 text-aegis-green" : "bg-navy-600 text-slate-300"}`}
+      <Modal
+        open={cancelTarget !== null}
+        onClose={() => setCancelTarget(null)}
+        title="Cancel emergency"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setCancelTarget(null)}>
+              Keep active
+            </Button>
+            <Button variant="danger" onClick={confirmCancel}>
+              Cancel emergency
+            </Button>
+          </>
+        }
       >
-        {onIcon} {on ? "ON" : "OFF"}
-      </button>
+        Cancelling <span className="font-mono font-bold">{cancelTarget}</span> stops its
+        corridor and restores every signal it is currently holding. This cannot be undone.
+      </Modal>
+    </AppShell>
+  );
+}
+
+/* ------------------------------------------------------------ dashboard parts */
+
+function ControlRow({
+  label,
+  desc,
+  on,
+  onToggle,
+  disabled,
+  icon,
+}: {
+  label: string;
+  desc: string;
+  on: boolean;
+  onToggle: () => void;
+  disabled?: boolean;
+  icon?: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-3 border-paper bg-night-sunk px-3 py-2.5">
+      <div className="min-w-0">
+        <p className="flex items-center gap-1.5 text-sm font-extrabold text-paper">
+          {icon}
+          {label}
+        </p>
+        <p className="brut-label mt-0.5 text-paper/60">{desc}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <span className="brut-label hidden text-paper sm:inline">{on ? "On" : "Off"}</span>
+        <Toggle checked={on} onChange={onToggle} label={label} disabled={disabled} surface="night" />
+      </div>
     </div>
   );
 }
 
-function SignalCard({ s, onOverride, busy }: { s: SignalRow; onOverride: (c: string, b: any) => void; busy: boolean }) {
-  const stateColor = SIGNAL_STATE_COLORS[s.state] || "#64748b";
+function SignalCard({
+  s,
+  onOverride,
+  busy,
+}: {
+  s: SignalRow;
+  onOverride: (code: string, body: any) => void;
+  busy: boolean;
+}) {
+  const stateColor = SIGNAL_STATE_COLORS[s.state] || "#5c5c66";
   return (
-    <div className="rounded-xl border border-navy-600/60 bg-navy-800/80 p-3">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="font-mono text-sm font-bold text-white">{s.code}</p>
-          <p className="text-[11px] text-slate-500">{s.name}</p>
+    <div className="border-3 border-ink bg-paper-raised shadow-brut-sm">
+      <div className="flex items-start justify-between gap-2 border-b-3 border-ink px-2.5 py-2">
+        <div className="min-w-0">
+          <p className="font-mono text-sm font-bold leading-tight text-ink">{s.code}</p>
+          <p className="truncate text-[11px] text-ink-mute">{s.name}</p>
         </div>
         <TrafficLight light={s.light} active={s.state === "PRIORITY_ACTIVE"} />
       </div>
-      <div className="mt-2 space-y-1 text-[11px]">
-        <div className="flex items-center justify-between">
-          <span className="text-slate-500">State</span>
-          <span className="font-semibold" style={{ color: stateColor }}>{s.state}</span>
+
+      <dl className="space-y-1 px-2.5 py-2 text-[11px]">
+        <div className="flex items-center justify-between gap-2">
+          <dt className="brut-label text-ink-mute">State</dt>
+          <dd
+            className="border-2 border-ink px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white"
+            style={{ background: stateColor }}
+          >
+            {s.state.replace(/_/g, " ")}
+          </dd>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-slate-500">Density (sim)</span>
-          <span className="text-slate-300">{s.density}</span>
+        <div className="flex items-center justify-between gap-2">
+          <dt className="brut-label text-ink-mute">Density (sim)</dt>
+          <dd className="font-mono font-bold text-ink">{s.density}</dd>
         </div>
-        {s.manual_override && <Badge tone="amber" className="mt-1">MANUAL</Badge>}
-      </div>
-      <div className="mt-2 flex gap-1">
-        <button
-          onClick={() => onOverride(s.code, { manual_override: !s.manual_override })}
+      </dl>
+
+      {s.manual_override && (
+        <p className="border-y-3 border-ink bg-signal-amber px-2.5 py-1 text-center font-mono text-[10px] font-bold uppercase tracking-label text-ink">
+          Manual override
+        </p>
+      )}
+
+      <div className="flex gap-1.5 p-2">
+        <Button
+          variant={s.manual_override ? "warn" : "ghost"}
+          size="sm"
+          className="flex-1"
           disabled={busy}
-          className="flex-1 rounded bg-navy-700 px-2 py-1 text-[11px] text-slate-300 hover:bg-navy-600"
+          onClick={() => onOverride(s.code, { manual_override: !s.manual_override })}
         >
           {s.manual_override ? "Release" : "Manual"}
-        </button>
-        <button
-          onClick={() => onOverride(s.code, { state: "SAFE_MODE" })}
+        </Button>
+        <Button
+          variant="danger"
+          size="sm"
+          className="flex-1"
           disabled={busy}
-          className="flex-1 rounded bg-aegis-red/20 px-2 py-1 text-[11px] text-red-300 hover:bg-aegis-red/30"
+          onClick={() => onOverride(s.code, { state: "SAFE_MODE" })}
         >
           Safe
-        </button>
+        </Button>
       </div>
     </div>
   );
 }
 
 function TrafficLight({ light, active }: { light: string; active: boolean }) {
-  const on = (c: string) => (light === c ? LIGHT_COLORS[c] : "#1b2436");
   return (
-    <div className="relative flex flex-col items-center gap-1 rounded-md bg-navy-900 p-1.5">
-      {active && <span className="pulse-ring absolute inset-0 rounded-md" style={{ background: "#22c55e33" }} />}
-      {["RED", "YELLOW", "GREEN"].map((c) => (
+    <div className="relative flex shrink-0 flex-col items-center gap-1 border-3 border-ink bg-ink p-1">
+      {active && (
+        <span
+          className="animate-pulse-ring absolute inset-0 bg-signal-green/40"
+          aria-hidden="true"
+        />
+      )}
+      {(["RED", "YELLOW", "GREEN"] as const).map((c) => (
         <span
           key={c}
-          className="h-3 w-3 rounded-full"
-          style={{ background: on(c), boxShadow: light === c ? `0 0 8px ${LIGHT_COLORS[c]}` : "none" }}
+          aria-hidden="true"
+          className="h-3 w-3 border-2 border-paper"
+          style={{ background: light === c ? LIGHT_COLORS[c] : "#2a2a30" }}
         />
       ))}
+      <span className="sr-only">Light is {light.toLowerCase()}</span>
     </div>
   );
 }
 
-function statusTone(status: string): any {
-  if (["COMPLETED"].includes(status)) return "green";
-  if (["CANCELLED"].includes(status)) return "red";
-  if (["ASSIGNED", "EN_ROUTE_TO_PATIENT", "EN_ROUTE_TO_HOSPITAL", "APPROACHING"].includes(status)) return "blue";
+function statusTone(status: string): Tone {
+  if (status === "COMPLETED") return "green";
+  if (status === "CANCELLED") return "red";
+  if (
+    ["ASSIGNED", "EN_ROUTE_TO_PATIENT", "EN_ROUTE_TO_HOSPITAL", "APPROACHING"].includes(status)
+  ) {
+    return "blue";
+  }
   return "amber";
 }
