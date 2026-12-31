@@ -48,6 +48,23 @@
     outline: none;
   }
 
+  /* Brand blue only reaches 3.1:1 against the dark chrome, which is fine for a
+     non-text indicator but thin for something this important. Dark surfaces
+     use amber instead, at 10.1:1. */
+  .on-night :focus-visible {
+    outline-color: theme("colors.signal.amber");
+  }
+
+  /* Skip link: off-screen until focused, then a hard-edged block at top left. */
+  .skip-link {
+    @apply brut-label fixed left-2 top-2 z-[2000] -translate-y-24 border-3 border-ink
+      bg-signal-amber px-3 py-2 text-ink opacity-0;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .skip-link:focus {
+    @apply translate-y-0 opacity-100;
+  }
+
   ::selection {
     background: theme("colors.brand");
     color: #fff;

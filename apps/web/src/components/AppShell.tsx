@@ -109,6 +109,11 @@ export function AppShell({
         onNight ? "on-night bg-night text-paper" : "bg-paper text-ink",
       )}
     >
+      {/* First tab stop on every page: jump past the masthead to the content. */}
+      <a href="#aegis-main" className="skip-link">
+        Skip to main content
+      </a>
+
       <header
         className={cx(
           "sticky top-0 z-[600] border-b-3",
@@ -117,7 +122,7 @@ export function AppShell({
       >
         <div
           className={cx(
-            "mx-auto flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5",
+            "mx-auto flex items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5",
             column,
           )}
         >
@@ -132,7 +137,13 @@ export function AppShell({
         </div>
       </header>
 
-      <main className={cx("mx-auto w-full flex-1 px-4 py-5 sm:px-5", column)}>{children}</main>
+      <main
+        id="aegis-main"
+        tabIndex={-1}
+        className={cx("mx-auto w-full flex-1 px-3 py-4 sm:px-5 sm:py-5 focus:outline-none", column)}
+      >
+        {children}
+      </main>
 
       {footer && (
         <footer

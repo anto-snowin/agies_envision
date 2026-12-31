@@ -26,11 +26,11 @@ export default {
         // Accents. Each has a readable on-colour documented in the UI layer.
         brand: "#2b4cff",   // primary action, links, focus
         signal: {
-          red: "#ff4d2e",    // emergencies, destructive
+          red: "#dd2d0e",    // emergencies, destructive (4.71:1 with white)
           green: "#19c37d",  // available, success, go
           amber: "#ffb300",  // warnings, simulated, preparing
           cyan: "#19d3e3",   // telemetry, GPS
-          violet: "#8b5cf6", // secondary categorical
+          violet: "#7c48f0", // secondary categorical (5.20:1 with white)
         },
         // Dark surfaces, used for the command dashboard chrome and the map well.
         night: {

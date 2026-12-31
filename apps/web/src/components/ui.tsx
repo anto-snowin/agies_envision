@@ -676,7 +676,9 @@ export function TableWrap({
 }
 
 export function Table({ children }: { children: React.ReactNode }) {
-  return <table className="w-full border-collapse text-sm">{children}</table>;
+  return (
+    <table className="w-full min-w-[30rem] border-collapse text-sm">{children}</table>
+  );
 }
 
 export function Th({

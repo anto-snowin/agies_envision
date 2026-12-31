@@ -7,20 +7,39 @@ export const EMERGENCY_CATEGORIES = [
   { value: "OTHER", label: "Other", icon: "triangle-alert" },
 ] as const;
 
+/**
+ * Signal-state fills, drawn from the AEGIS palette in tailwind.config.js.
+ *
+ * Each fill is paired with a foreground in SIGNAL_STATE_ON_COLORS rather than
+ * assuming white text: several of these fills are light, and white-on-amber
+ * would be unreadable. Every pairing here clears 4.5:1.
+ */
 export const SIGNAL_STATE_COLORS: Record<string, string> = {
-  NORMAL: "#64748b",
-  PREPARING: "#f59e0b",
-  PRIORITY_REQUESTED: "#eab308",
-  PRIORITY_ACTIVE: "#22c55e",
-  CLEARING: "#f59e0b",
-  RESTORING: "#64748b",
-  SAFE_MODE: "#ef4444",
+  NORMAL: "#5c5c66",
+  PREPARING: "#ffb300",
+  PRIORITY_REQUESTED: "#7c48f0",
+  PRIORITY_ACTIVE: "#19c37d",
+  CLEARING: "#19d3e3",
+  RESTORING: "#2a2a30",
+  SAFE_MODE: "#dd2d0e",
 };
 
+/** Readable text colour for each SIGNAL_STATE_COLORS fill. */
+export const SIGNAL_STATE_ON_COLORS: Record<string, string> = {
+  NORMAL: "#ffffff",
+  PREPARING: "#0b0b0d",
+  PRIORITY_REQUESTED: "#ffffff",
+  PRIORITY_ACTIVE: "#0b0b0d",
+  CLEARING: "#0b0b0d",
+  RESTORING: "#ffffff",
+  SAFE_MODE: "#ffffff",
+};
+
+/** Traffic-light bulb colours. Decorative only; state is also given as text. */
 export const LIGHT_COLORS: Record<string, string> = {
-  RED: "#ef4444",
-  YELLOW: "#f59e0b",
-  GREEN: "#22c55e",
+  RED: "#dd2d0e",
+  YELLOW: "#ffb300",
+  GREEN: "#19c37d",
 };
 
 export const EMERGENCY_STATUS_LABELS: Record<string, string> = {

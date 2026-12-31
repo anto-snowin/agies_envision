@@ -13,7 +13,7 @@ import {
 import { AppShell, PrototypeFooter, Wordmark } from "../../components/AppShell";
 import { useDashboardState } from "./useDashboardState";
 import MapView from "../../components/MapView";
-import { SIGNAL_STATE_COLORS, LIGHT_COLORS } from "../../lib/constants";
+import { SIGNAL_STATE_COLORS, SIGNAL_STATE_ON_COLORS, LIGHT_COLORS } from "../../lib/constants";
 import type { SignalRow } from "../../lib/types";
 
 export default function Dashboard() {
@@ -452,6 +452,7 @@ function SignalCard({
   busy: boolean;
 }) {
   const stateColor = SIGNAL_STATE_COLORS[s.state] || "#5c5c66";
+  const stateTextColor = SIGNAL_STATE_ON_COLORS[s.state] || "#ffffff";
   return (
     <div className="border-3 border-ink bg-paper-raised shadow-brut-sm">
       <div className="flex items-start justify-between gap-2 border-b-3 border-ink px-2.5 py-2">
@@ -466,8 +467,8 @@ function SignalCard({
         <div className="flex items-center justify-between gap-2">
           <dt className="brut-label text-ink-mute">State</dt>
           <dd
-            className="border-2 border-ink px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white"
-            style={{ background: stateColor }}
+            className="border-2 border-ink px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase"
+            style={{ background: stateColor, color: stateTextColor }}
           >
             {s.state.replace(/_/g, " ")}
           </dd>

@@ -59,7 +59,7 @@ Redesign phases:
 - [x] Phase 2 — Neo-brutalist design tokens and UI primitives
 - [x] Phase 3 — Core application UI (shell, navigation, dashboard, auth)
 - [x] Phase 4 — Remaining pages, forms, tables, dialogs, map styling
-- [ ] Phase 5 — Responsive layouts and accessibility
+- [x] Phase 5 — Responsive layouts and accessibility
 - [ ] Phase 6 — Final QA and documentation
 
 ## Notable decisions

@@ -60,7 +60,7 @@ export const ambulanceIcon = (): L.DivIcon =>
 
 /** Reported patient / incident location. */
 export const patientIcon = (): L.DivIcon =>
-  brutIcon({ svg: PATH_PIN, fill: "#ff4d2e", size: 34 });
+  brutIcon({ svg: PATH_PIN, fill: "#dd2d0e", size: 34 });
 
 /** Destination hospital. */
 export const hospitalIcon = (): L.DivIcon =>
@@ -75,7 +75,7 @@ export const pickerIcon = (): L.DivIcon =>
     html: `<div style="display:flex;flex-direction:column;align-items:center">
         <div style="
           width:28px;height:28px;display:grid;place-items:center;
-          background:#ff4d2e;border:3px solid ${INK};box-shadow:3px 3px 0 0 ${INK};
+          background:#dd2d0e;border:3px solid ${INK};box-shadow:3px 3px 0 0 ${INK};
         "><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${INK}"
             stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
             aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>

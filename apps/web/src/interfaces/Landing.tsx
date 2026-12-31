@@ -78,7 +78,7 @@ export default function Landing() {
             <p className="brut-label mb-3 inline-block border-2 border-ink bg-brand px-2 py-1 text-white">
               AI emergency traffic corridor
             </p>
-            <h1 className="font-display text-display sm:text-display-lg">
+            <h1 className="font-display text-display-sm sm:text-display lg:text-display-lg">
               Clear the road
               <br />
               <span className="bg-signal-amber px-1.5 decoration-clone box-decoration-clone">
@@ -91,7 +91,7 @@ export default function Landing() {
               preparing and prioritising upcoming intersections ahead of the vehicle, then
               safely restoring them once it passes.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
               {[
                 ["3", "Interfaces"],
                 ["Live", "GPS + WebSocket"],
